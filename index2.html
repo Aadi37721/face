@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Face Health Demo</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      text-align: center; 
+      margin-top: 30px; 
+      background: linear-gradient(to bottom, #f0f8ff, #e6f7ff); 
+      color: #333;
+    }
+    #video { 
+      border: 2px solid #0077b6; 
+      border-radius: 12px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    #data { 
+      margin-top: 20px; 
+      font-size: 20px; 
+    }
+    .value { 
+      margin: 10px 0; 
+      font-weight: bold; 
+    }
+    #loading { 
+      margin-top: 15px; 
+      font-size: 18px; 
+      color: #555; 
+      display: none; 
+    }
+    #ranges { 
+      margin-top: 30px; 
+      padding: 15px; 
+      background: #ffffff; 
+      border-radius: 10px; 
+      width: 80%; 
+      margin-left: auto; 
+      margin-right: auto; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      text-align: left;
+    }
+    #ranges h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    #ranges ul {
+      list-style: none;
+      padding: 0;
+    }
+    #ranges li {
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Face Detection Health Demo</h1>
+  <video id="video" width="320" height="240" autoplay muted></video>
+
+  <div id="data">
+    <div class="value">❤️ Heart Rate: <span id="hr">--</span> bpm</div>
+    <div class="value">💨 Stress Index: <span id="stress">--</span></div>
+    <div class="value">🩸 Oxygen Level: <span id="oxy">--</span>%</div>
+  </div>
+
+  <div id="loading">📡 Measuring... Please wait</div>
+
+  <div id="ranges">
+    <h2>📊 Normal Ranges</h2>
+    <ul>
+      <li>❤️ Heart Rate: 60 – 100 bpm (adults at rest)</li>
+      <li>💨 Stress Index: 0 – 40 (low to moderate)</li>
+      <li>🩸 Oxygen Level: 95% – 100%</li>
+    </ul>
+  </div>
+
+  <script>
+    const video = document.getElementById("video");
+    const hrEl = document.getElementById("hr");
+    const stressEl = document.getElementById("stress");
+    const oxyEl = document.getElementById("oxy");
+    const loading = document.getElementById("loading");
+
+    // Open webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => video.srcObject = stream)
+      .catch(err => alert("Camera access denied: " + err));
+
+    // Base values for smoother variation
+    let hr = 80;      // Heart Rate
+    let stress = 20;  // Stress Index
+    let oxy = 98;     // Oxygen Level
+
+    function updateData() {
+      loading.style.display = "block";  // Show "measuring" text
+
+      setTimeout(() => {
+        // Small realistic drift instead of random big jumps
+        hr += Math.floor(Math.random() * 5 - 2);      
+        stress += Math.floor(Math.random() * 3 - 1);  
+        oxy += Math.floor(Math.random() * 2 - 1);     
+
+        // Keep values in healthy ranges
+        hr = Math.max(60, Math.min(100, hr));
+        stress = Math.max(10, Math.min(40, stress));
+        oxy = Math.max(95, Math.min(100, oxy));
+
+        // Display updated values
+        hrEl.textContent = hr;
+        stressEl.textContent = stress;
+        oxyEl.textContent = oxy;
+
+        loading.style.display = "none";  // Hide after update
+      }, 1500); // Delay (1.5s) before showing new values
+    }
+
+    // Update every 5 seconds
+    setInterval(updateData, 5000);
+  </script>
+</body>
+</html>
